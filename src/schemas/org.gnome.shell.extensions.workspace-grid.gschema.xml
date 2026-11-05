@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.workspace-grid" path="/org/gnome/shell/extensions/workspace-grid/">
+    <key name="columns" type="u">
+      <range min="1" max="10"/>
+      <default>3</default>
+      <summary>Number of columns in the grid</summary>
+    </key>
+    <key name="rows" type="u">
+      <range min="1" max="10"/>
+      <default>5</default>
+      <summary>Number of rows in the grid</summary>
+    </key>
+    <key name="column-names" type="as">
+      <default>[]</default>
+      <summary>Optional titles shown above each column (empty = "Column N")</summary>
+    </key>
+    <key name="manage-workspaces" type="b">
+      <default>true</default>
+      <summary>Force static workspaces with count = columns x rows while enabled</summary>
+    </key>
+    <key name="new-window-from-search" type="b">
+      <default>false</default>
+      <summary>Launcher search opens a new window for apps that are already running</summary>
+    </key>
+    <key name="show-grid" type="as"><default>["&lt;Super&gt;Tab"]</default></key>
+    <key name="go-left" type="as"><default>["&lt;Control&gt;&lt;Alt&gt;Left"]</default></key>
+    <key name="go-right" type="as"><default>["&lt;Control&gt;&lt;Alt&gt;Right"]</default></key>
+    <key name="go-up" type="as"><default>["&lt;Control&gt;&lt;Alt&gt;Up"]</default></key>
+    <key name="go-down" type="as"><default>["&lt;Control&gt;&lt;Alt&gt;Down"]</default></key>
+    <key name="move-left" type="as"><default>["&lt;Control&gt;&lt;Shift&gt;&lt;Alt&gt;Left"]</default></key>
+    <key name="move-right" type="as"><default>["&lt;Control&gt;&lt;Shift&gt;&lt;Alt&gt;Right"]</default></key>
+    <key name="move-up" type="as"><default>["&lt;Control&gt;&lt;Shift&gt;&lt;Alt&gt;Up"]</default></key>
+    <key name="move-down" type="as"><default>["&lt;Control&gt;&lt;Shift&gt;&lt;Alt&gt;Down"]</default></key>
+  </schema>
+</schemalist>

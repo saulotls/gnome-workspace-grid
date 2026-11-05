@@ -1,0 +1,8 @@
+{
+  "uuid": "workspace-grid@gnome-workspace-grid",
+  "name": "Workspace Grid",
+  "description": "Arrange workspaces in a configurable grid (default 3x5) with directional shortcuts and a central picker on Super+Tab: keyboard/mouse navigation, drag windows between workspaces, rename workspaces inline.",
+  "shell-version": ["46", "47", "48", "49", "50"],
+  "settings-schema": "org.gnome.shell.extensions.workspace-grid",
+  "url": "https://github.com/saulotls/gnome-workspace-grid"
+}
