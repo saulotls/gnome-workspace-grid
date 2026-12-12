@@ -11,6 +11,17 @@ A GNOME Shell extension (Ubuntu-friendly) that turns your workspaces into a
 - **Directional shortcuts** to move between workspaces and to send the focused window along.
 - Optional: launcher search opens a *new window* for apps that are already running.
 
+## Screenshots
+
+**Grid picker** (<kbd>Super</kbd>+<kbd>Tab</kbd>): named columns, renamed workspaces,
+window icons per cell and the current workspace highlighted.
+
+![Grid picker showing 15 workspaces in a 3×5 grid](docs/screenshots/grid-picker.png)
+
+**GNOME Overview** with the 15 workspaces managed by the extension.
+
+![GNOME Overview with the workspace strip](docs/screenshots/overview.png)
+
 ## Requirements
 
 GNOME Shell 46–50 (Ubuntu 24.04+). Developed and tested on GNOME Shell 50; other
