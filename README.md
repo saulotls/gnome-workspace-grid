@@ -22,6 +22,8 @@ window icons per cell and the current workspace highlighted.
 
 ![GNOME Overview with the workspace strip](docs/screenshots/overview.png)
 
+**Demo video** (68 s): [docs/screenshots/demo.mp4](docs/screenshots/demo.mp4)
+
 ## Requirements
 
 GNOME Shell 46–50 (Ubuntu 24.04+). Developed and tested on GNOME Shell 50; other
