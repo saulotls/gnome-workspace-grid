@@ -9,6 +9,7 @@ A GNOME Shell extension (Ubuntu-friendly) that turns your workspaces into a
 - **Mouse**: click a cell to go there; drag a window icon onto another cell to move that window.
 - **Rename workspaces inline**: right-click a cell or press <kbd>F2</kbd>.
 - **Directional shortcuts** to move between workspaces and to send the focused window along.
+- **Directional transition**: each shortcut slides the screen towards its arrow (up, down, left or right), so you see which way you went.
 - Optional: launcher search opens a *new window* for apps that are already running.
 
 ## Screenshots
@@ -89,6 +90,7 @@ eval $S set org.gnome.shell.extensions.workspace-grid new-window-from-search tru
 | `column-names` | `[]` | Titles above the columns (empty → "Column N") |
 | `manage-workspaces` | `true` | Sets static workspaces with `columns × rows` count while enabled |
 | `new-window-from-search` | `false` | Launcher search opens a new window of running apps |
+| `directional-animation` | `true` | Slide up/down/left/right with the go/move shortcuts (`false` = GNOME's default animation) |
 
 Workspaces are numbered column by column: with 5 rows, workspace 1–5 is the
 first column, 6–10 the second, and so on. Workspace names are stored in the

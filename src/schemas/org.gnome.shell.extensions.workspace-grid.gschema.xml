@@ -23,6 +23,10 @@
       <default>false</default>
       <summary>Launcher search opens a new window for apps that are already running</summary>
     </key>
+    <key name="directional-animation" type="b">
+      <default>true</default>
+      <summary>Slide towards the arrow key (up, down, left, right) when switching workspace with the go-* and move-* shortcuts</summary>
+    </key>
     <key name="show-grid" type="as"><default>["&lt;Super&gt;Tab"]</default></key>
     <key name="go-left" type="as"><default>["&lt;Control&gt;&lt;Alt&gt;Left"]</default></key>
     <key name="go-right" type="as"><default>["&lt;Control&gt;&lt;Alt&gt;Right"]</default></key>
