@@ -389,6 +389,9 @@ export default class WorkspaceGridExtension extends Extension {
         this._settings = this.getSettings();
         this._overlay = null;
         this._bound = [];
+        this._pendingDir = null;
+        this._pendingTimeout = 0;
+        this._layoutRestore = null;
 
         this._loadGeometry();
         this._applyWorkspaces();
@@ -397,6 +400,7 @@ export default class WorkspaceGridExtension extends Extension {
             this._settings.connect('changed::rows', () => this._onGeometryChanged()),
             this._settings.connect('changed::column-names', () => this._loadGeometry()),
             this._settings.connect('changed::new-window-from-search', () => this._syncSearchPatch()),
+            this._settings.connect('changed::directional-animation', () => this._syncAnimationPatch()),
         ];
 
         const bind = (name, handler) => {
@@ -407,6 +411,7 @@ export default class WorkspaceGridExtension extends Extension {
         };
 
         this._syncSearchPatch();
+        this._syncAnimationPatch();
 
         bind('show-grid', () => this._toggleOverlay());
         bind('go-left', () => this._go(-1, 0));
@@ -482,11 +487,121 @@ export default class WorkspaceGridExtension extends Extension {
         this._origCreate = this._origActivate = null;
     }
 
+    _syncAnimationPatch() {
+        if (this._settings.get_boolean('directional-animation'))
+            this._patchAnimation();
+        else
+            this._unpatchAnimation();
+    }
+
+    // Directional workspace transition.
+    //
+    // GNOME animates a workspace switch along one global axis (horizontal by
+    // default) and only knows the neighbours in that strip, so Ctrl+Alt+Up/Down
+    // would slide sideways. For switches started by our shortcuts we run the
+    // shell's own animation with the axis and direction of the key that was
+    // pressed: the view travels in the direction of the arrow, so the new
+    // workspace slides in from that side. Everything else (swipes, picker,
+    // other extensions) keeps the stock behaviour.
+    _patchAnimation() {
+        const ctrl = Main.wm._workspaceAnimation;
+        if (!ctrl || this._animPatched || typeof ctrl.animateSwitch !== 'function')
+            return;
+        const orig = ctrl.animateSwitch;
+        const ext = this;
+        ctrl.animateSwitch = function (from, to, direction, onComplete) {
+            const dir = ext._takePendingDir();
+            if (!dir)
+                return orig.call(this, from, to, direction, onComplete);
+            const motion = ext._motionFor(dir);
+            if (ext._layoutRestore) // another animation is still running: keep its axis
+                return orig.call(this, from, to, motion, onComplete);
+            const restore = ext._setAnimationAxis(dir.dr !== 0);
+            return orig.call(this, from, to, motion, () => {
+                restore();
+                onComplete();
+            });
+        };
+        this._animCtrl = ctrl;
+        this._animPatched = true;
+    }
+
+    _unpatchAnimation() {
+        this._layoutRestore?.();
+        if (this._animPatched)
+            delete this._animCtrl.animateSwitch; // fall back to the prototype method
+        this._animCtrl = null;
+        this._animPatched = false;
+        this._pendingDir = null;
+        if (this._pendingTimeout) {
+            GLib.source_remove(this._pendingTimeout);
+            this._pendingTimeout = 0;
+        }
+    }
+
+    _motionFor({dc, dr}) {
+        if (dr < 0)
+            return Meta.MotionDirection.UP;
+        if (dr > 0)
+            return Meta.MotionDirection.DOWN;
+        return dc < 0 ? Meta.MotionDirection.LEFT : Meta.MotionDirection.RIGHT;
+    }
+
+    // The shell slides vertically exactly when layout_rows === -1. Flip the
+    // layout for the duration of the animation and put it back afterwards.
+    _setAnimationAxis(vertical) {
+        const wm = global.workspace_manager;
+        const rows = wm.layout_rows;
+        const cols = wm.layout_columns;
+        const apply = (r, c) =>
+            wm.override_workspace_layout(Meta.DisplayCorner.TOPLEFT, false, r, c);
+        if ((rows === -1) === vertical)
+            return () => {};
+        apply(vertical ? -1 : 1, vertical ? 1 : -1);
+
+        let timeoutId = 0;
+        const restore = () => {
+            if (this._layoutRestore !== restore)
+                return;
+            this._layoutRestore = null;
+            if (timeoutId)
+                GLib.source_remove(timeoutId);
+            apply(rows, cols);
+        };
+        this._layoutRestore = restore;
+        // Safety net in case the shell ends the animation without calling back
+        timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000, () => {
+            timeoutId = 0;
+            restore();
+            return GLib.SOURCE_REMOVE;
+        });
+        return restore;
+    }
+
+    // Remember the direction of the shortcut that is about to switch workspace
+    _expectSwitch(dc, dr) {
+        this._pendingDir = {dc, dr};
+        if (this._pendingTimeout)
+            GLib.source_remove(this._pendingTimeout);
+        this._pendingTimeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 150, () => {
+            this._pendingTimeout = 0;
+            this._pendingDir = null;
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _takePendingDir() {
+        const dir = this._pendingDir;
+        this._pendingDir = null;
+        return dir;
+    }
+
     disable() {
         for (const id of this._settingsIds ?? [])
             this._settings.disconnect(id);
         this._settingsIds = [];
         this._unpatchSearchLaunch();
+        this._unpatchAnimation();
         for (const name of this._bound ?? [])
             Main.wm.removeKeybinding(name);
         this._bound = [];
@@ -513,8 +628,10 @@ export default class WorkspaceGridExtension extends Extension {
 
     _go(dc, dr) {
         const idx = this._target(dc, dr);
-        if (idx >= 0)
-            this._activate(idx);
+        if (idx < 0)
+            return;
+        this._expectSwitch(dc, dr);
+        this._activate(idx);
     }
 
     _move(dc, dr) {
@@ -526,8 +643,10 @@ export default class WorkspaceGridExtension extends Extension {
         const ws = global.workspace_manager.get_workspace_by_index(idx);
         if (!ws)
             return;
-        win.change_workspace(ws);
-        ws?.activate_with_focus(win, global.get_current_time());
+        this._expectSwitch(dc, dr);
+        // Same path as the stock "move window to workspace" shortcuts: the
+        // window stays put while the workspaces slide behind it.
+        Main.wm.actionMoveWindow(win, ws);
     }
 
     _toggleOverlay() {
