@@ -23,10 +23,10 @@ window icons per cell and the current workspace highlighted.
 
 ![GNOME Overview with the workspace strip](docs/screenshots/overview.png)
 
-**Demo**: opening the picker and moving between workspaces
-([full video, 68 s](docs/screenshots/demo.mp4)).
+**Demo**: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+arrows slide the screen up, down, left and right
+([full video, 35 s](docs/screenshots/demo.mp4)).
 
-![Demo of the grid picker](docs/screenshots/demo.gif)
+![Demo of the directional workspace transition](docs/screenshots/demo.gif)
 
 ## Requirements
 
@@ -56,6 +56,8 @@ Uninstall: `./install.sh --uninstall`.
 | Open grid picker | `Super+Tab` |
 | Go left/right/up/down | `Ctrl+Alt+Arrows` |
 | Move focused window and follow | `Ctrl+Shift+Alt+Arrows` |
+
+Each go/move shortcut slides the screen towards its arrow (see the demo above); set `directional-animation` to `false` to keep GNOME's default animation.
 
 Ubuntu already binds some of these keys, so free them first or the extension's
 bindings may not fire:
