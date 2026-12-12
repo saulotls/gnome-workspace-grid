@@ -23,7 +23,10 @@ window icons per cell and the current workspace highlighted.
 
 ![GNOME Overview with the workspace strip](docs/screenshots/overview.png)
 
-**Demo video** (68 s): [docs/screenshots/demo.mp4](docs/screenshots/demo.mp4)
+**Demo**: opening the picker and moving between workspaces
+([full video, 68 s](docs/screenshots/demo.mp4)).
+
+![Demo of the grid picker](docs/screenshots/demo.gif)
 
 ## Requirements
 
